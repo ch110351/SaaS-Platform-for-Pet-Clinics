@@ -129,6 +129,41 @@ export interface Coupon {
   conversion: number;
 }
 
+export interface ReviewQueueItem {
+  id: string;
+  title: string;
+  type: string;
+  owner: string;
+  priority: "high" | "medium" | "low";
+  status: "review" | "scheduled" | "published";
+}
+
+export interface PushHistoryItem {
+  id: string;
+  title: string;
+  audience: string;
+  delivered: number;
+  opened: number;
+  booked: number;
+  sentAt: string;
+}
+
+export interface RolePermission {
+  id: string;
+  role: string;
+  summary: string;
+  permissions: string[];
+  status: "active" | "restricted";
+}
+
+export interface FeatureChecklistItem {
+  id: string;
+  page: CrmPageKey;
+  title: string;
+  description: string;
+  status: "done" | "planned";
+}
+
 export interface ReportMetric {
   id: string;
   label: string;
@@ -189,6 +224,8 @@ export interface CrmDataBundle {
   activities: Activity[];
   announcements: Announcement[];
   coupons: Coupon[];
+  reviewQueue: ReviewQueueItem[];
+  pushHistory: PushHistoryItem[];
   reportMetrics: ReportMetric[];
   dashboardStats: DashboardStat[];
   appointmentTrend: TrendPoint[];
@@ -197,8 +234,10 @@ export interface CrmDataBundle {
   memberGrowth: TrendPoint[];
   serviceRanking: RankingItem[];
   staffAccounts: StaffAccount[];
+  rolePermissions: RolePermission[];
   clinicProfile: ClinicProfile;
   businessHours: BusinessHour[];
+  featureChecklist: FeatureChecklistItem[];
 }
 
 export interface DetailAction {

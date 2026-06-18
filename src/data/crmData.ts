@@ -8,6 +8,7 @@ import type {
   CrmDataBundle,
   CrmPageDefinition,
   DashboardStat,
+  FeatureChecklistItem,
   HealthRecord,
   Member,
   NavNotification,
@@ -15,8 +16,11 @@ import type {
   QuickAction,
   RankingItem,
   ReportMetric,
+  ReviewQueueItem,
+  RolePermission,
   StaffAccount,
   TrendPoint,
+  PushHistoryItem,
 } from "../types";
 
 export const crmPages: CrmPageDefinition[] = [
@@ -423,6 +427,54 @@ const coupons: Coupon[] = [
   },
 ];
 
+const reviewQueue: ReviewQueueItem[] = [
+  {
+    id: "RQ-001",
+    title: "Vaccine preparation article",
+    type: "Medical Article",
+    owner: "Dr. Lin",
+    priority: "high",
+    status: "review",
+  },
+  {
+    id: "RQ-002",
+    title: "Dental campaign landing banner",
+    type: "App Banner",
+    owner: "Sean / Growth",
+    priority: "medium",
+    status: "scheduled",
+  },
+  {
+    id: "RQ-003",
+    title: "Golden Week front desk notice",
+    type: "Announcement",
+    owner: "Nina / Front Desk",
+    priority: "low",
+    status: "published",
+  },
+];
+
+const pushHistory: PushHistoryItem[] = [
+  {
+    id: "PH-001",
+    title: "Vaccine reminder wave",
+    audience: "184 members",
+    delivered: 181,
+    opened: 109,
+    booked: 34,
+    sentAt: "2026-04-23 09:00",
+  },
+  {
+    id: "PH-002",
+    title: "Dental comeback offer",
+    audience: "88 lapsed owners",
+    delivered: 86,
+    opened: 41,
+    booked: 12,
+    sentAt: "2026-04-19 16:30",
+  },
+];
+
 const reportMetrics: ReportMetric[] = [
   { id: "rm1", label: "Monthly revenue", value: "NT$ 1.28M", delta: "+8.6%", tone: "success" },
   { id: "rm2", label: "Appointments kept", value: "92.4%", delta: "+2.1%", tone: "success" },
@@ -480,6 +532,37 @@ const staffAccounts: StaffAccount[] = [
   { id: "S-004", name: "Mika Tsai", role: "Assistant", department: "Medical", status: "restricted", shift: "Weekend" },
 ];
 
+const rolePermissions: RolePermission[] = [
+  {
+    id: "RP-001",
+    role: "Admin",
+    summary: "Full tenant access and staff control",
+    permissions: ["Clinic profile", "Staff access", "Campaign publishing", "Reports export"],
+    status: "active",
+  },
+  {
+    id: "RP-002",
+    role: "Doctor",
+    summary: "Medical records and appointment workflow",
+    permissions: ["Pet timeline", "Appointments", "Clinical notes"],
+    status: "active",
+  },
+  {
+    id: "RP-003",
+    role: "Receptionist",
+    summary: "Front desk operations and member updates",
+    permissions: ["Check-in", "Member edits", "Queue management"],
+    status: "active",
+  },
+  {
+    id: "RP-004",
+    role: "Marketing",
+    summary: "Content, campaigns, and push history",
+    permissions: ["Coupons", "Announcements", "Push segments"],
+    status: "restricted",
+  },
+];
+
 const clinicProfile: ClinicProfile = {
   name: "PetCare Cloud Clinic",
   branch: "Taipei Main Branch",
@@ -498,6 +581,72 @@ const businessHours: BusinessHour[] = [
   { day: "Sunday", hours: "Closed", status: "closed" },
 ];
 
+const featureChecklist: FeatureChecklistItem[] = [
+  {
+    id: "FC-001",
+    page: "dashboard",
+    title: "Dashboard KPI and trend overview",
+    description: "Daily KPI cards, trend charts, and appointment summary are implemented with mock data.",
+    status: "done",
+  },
+  {
+    id: "FC-002",
+    page: "members",
+    title: "Member management flow",
+    description: "Search, segment filters, owner detail panel, and linked pet navigation are implemented.",
+    status: "done",
+  },
+  {
+    id: "FC-003",
+    page: "pets",
+    title: "Pet profile and health timeline",
+    description: "Pet roster, allergy summary, owner linkage, and health record timeline are implemented.",
+    status: "done",
+  },
+  {
+    id: "FC-004",
+    page: "appointments",
+    title: "Appointment schedule board",
+    description: "Status tabs, appointment table, and check-in oriented detail panel are implemented.",
+    status: "done",
+  },
+  {
+    id: "FC-005",
+    page: "activities",
+    title: "Activity and campaign operations",
+    description: "Activity cards, registration counts, and event detail view are implemented.",
+    status: "done",
+  },
+  {
+    id: "FC-006",
+    page: "content",
+    title: "Content moderation workflow",
+    description: "Announcements, banner preview, article channel tabs, and review queue are implemented.",
+    status: "done",
+  },
+  {
+    id: "FC-007",
+    page: "marketing",
+    title: "Retention tooling",
+    description: "Coupon management, point campaign mock, member segments, and push history are implemented.",
+    status: "done",
+  },
+  {
+    id: "FC-008",
+    page: "reports",
+    title: "Analytics dashboard",
+    description: "KPI cards, trend charts, and service ranking panels are implemented.",
+    status: "done",
+  },
+  {
+    id: "FC-009",
+    page: "settings",
+    title: "Clinic settings and permissions",
+    description: "Clinic profile, business hours, staff accounts, and role permission summaries are implemented.",
+    status: "done",
+  },
+];
+
 export const crmData: CrmDataBundle = {
   quickActions,
   notifications,
@@ -508,6 +657,8 @@ export const crmData: CrmDataBundle = {
   activities,
   announcements,
   coupons,
+  reviewQueue,
+  pushHistory,
   reportMetrics,
   dashboardStats,
   appointmentTrend,
@@ -516,6 +667,8 @@ export const crmData: CrmDataBundle = {
   memberGrowth,
   serviceRanking,
   staffAccounts,
+  rolePermissions,
   clinicProfile,
   businessHours,
+  featureChecklist,
 };

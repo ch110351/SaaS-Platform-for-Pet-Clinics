@@ -327,3 +327,18 @@ export function MetricLine({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+export function ProgressPill({
+  complete,
+  total,
+}: {
+  complete: number;
+  total: number;
+}) {
+  return (
+    <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+      <span>{complete}/{total}</span>
+      <span>features done</span>
+    </div>
+  );
+}

@@ -9,6 +9,7 @@ import type {
   Pet,
   StaffAccount,
   StatusTone,
+  StitchReference,
   TableColumn,
 } from "../types";
 import {
@@ -23,7 +24,9 @@ import {
   SectionCard,
   StatCard,
   StatusBadge,
+  ProgressPill,
 } from "../components/ui";
+import { stitchReferences } from "../data/stitchReferences";
 
 interface CrmPageRendererProps {
   page: CrmPageDefinition;
@@ -67,10 +70,16 @@ function statusTone(status: string): StatusTone {
 function PageIntro({
   page,
   actions,
+  data,
 }: {
   page: CrmPageDefinition;
   actions: ReactNode;
+  data: CrmDataBundle;
 }) {
+  const completedFeatures = data.featureChecklist.filter((item) => item.page === page.key && item.status === "done").length;
+  const totalFeatures = data.featureChecklist.filter((item) => item.page === page.key).length;
+  const reference = stitchReferences.find((item) => item.key === page.key);
+
   return (
     <section className="grid gap-6 xl:grid-cols-[1.4fr_0.95fr]">
       <div className="rounded-[32px] bg-[linear-gradient(135deg,rgba(15,118,110,0.98),rgba(14,116,144,0.94))] px-6 py-7 text-white shadow-[0_30px_80px_rgba(8,47,73,0.22)]">
@@ -79,6 +88,19 @@ function PageIntro({
         <p className="mt-4 max-w-2xl text-sm leading-7 text-cyan-50/88">
           Designed from the Stitch references, tuned into a consistent product UI, and wired to local mock data for demo walkthroughs.
         </p>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <ProgressPill complete={completedFeatures} total={Math.max(totalFeatures, 1)} />
+          {reference ? (
+            <a
+              href={reference.screenshotUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-full border border-white/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.22em] text-white transition hover:bg-white/10"
+            >
+              Open Stitch Screenshot
+            </a>
+          ) : null}
+        </div>
       </div>
       <div className="rounded-[32px] border border-white/70 bg-white/85 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
         <p className="text-xs font-semibold uppercase tracking-[0.26em] text-slate-400">Primary Actions</p>
@@ -95,11 +117,61 @@ function PageIntro({
   );
 }
 
+function FeatureChecklistCard({
+  page,
+  data,
+}: {
+  page: CrmPageDefinition;
+  data: CrmDataBundle;
+}) {
+  const items = data.featureChecklist.filter((item) => item.page === page.key);
+  const reference = stitchReferences.find((item) => item.key === page.key);
+
+  return (
+    <SectionCard
+      title="Feature checklist validation"
+      eyebrow="Implementation Coverage"
+      description="Every item below is tied to the CRM feature list and currently rendered with mock data."
+    >
+      <div className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+        <div className="space-y-3">
+          {items.map((item) => (
+            <div key={item.id} className="rounded-[22px] border border-slate-200 bg-slate-50 px-4 py-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm font-semibold text-slate-900">{item.title}</p>
+                <StatusBadge tone={item.status === "done" ? "success" : "warning"}>{item.status}</StatusBadge>
+              </div>
+              <p className="mt-2 text-sm leading-6 text-slate-500">{item.description}</p>
+            </div>
+          ))}
+        </div>
+        <div className="rounded-[24px] border border-slate-200 bg-white p-4">
+          <p className="text-sm font-semibold text-slate-900">Wireframe reference</p>
+          <p className="mt-2 text-sm leading-6 text-slate-500">
+            Use the Stitch screenshot and HTML export as layout references while we replace demo sections with production-ready components.
+          </p>
+          {reference ? (
+            <div className="mt-4 space-y-3">
+              <MetricLine label="Screen ID" value={reference.screenId} />
+              <MetricLine label="Canvas" value={reference.size} />
+              <div className="flex flex-wrap gap-3">
+                <ActionButton onClick={() => window.open(reference.screenshotUrl, "_blank")}>Screenshot</ActionButton>
+                <ActionButton onClick={() => window.open(reference.htmlUrl, "_blank")}>HTML Export</ActionButton>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </SectionCard>
+  );
+}
+
 function DashboardPage({ page, data, onNavigate, onToast }: CrmPageRendererProps) {
   return (
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("Appointment draft opened.")}>
@@ -175,6 +247,8 @@ function DashboardPage({ page, data, onNavigate, onToast }: CrmPageRendererProps
           <MetricLine label="4. Close with business analytics" value="Reports" />
         </DetailPanel>
       </section>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
@@ -190,6 +264,7 @@ function AppointmentsPage({ page, data, onToast }: CrmPageRendererProps) {
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("New appointment form opened.")}>
@@ -249,6 +324,8 @@ function AppointmentsPage({ page, data, onToast }: CrmPageRendererProps) {
           <EmptyState title="No appointments in this tab" description="Switch the status filter to inspect another operational slice." />
         )}
       </section>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
@@ -274,6 +351,7 @@ function MembersPage({ page, data, searchValue, onNavigate, onToast }: CrmPageRe
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("Member creation form opened.")}>
@@ -351,6 +429,8 @@ function MembersPage({ page, data, searchValue, onNavigate, onToast }: CrmPageRe
           <EmptyState title="No member matched the current filter" description="Adjust the search or segment to keep the demo moving." />
         )}
       </section>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
@@ -367,6 +447,7 @@ function PetsPage({ page, data, searchValue, onNavigate, onToast }: CrmPageRende
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("Medical note composer opened.")}>
@@ -445,6 +526,8 @@ function PetsPage({ page, data, searchValue, onNavigate, onToast }: CrmPageRende
           </DetailPanel>
         ) : null}
       </section>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
@@ -457,6 +540,7 @@ function ActivitiesPage({ page, data, onToast }: CrmPageRendererProps) {
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("Activity creation flow opened.")}>
@@ -510,6 +594,20 @@ function ActivitiesPage({ page, data, onToast }: CrmPageRendererProps) {
           </DetailPanel>
         ) : null}
       </section>
+
+      <SectionCard
+        title="Registration and feedback summary"
+        eyebrow="Operational Follow-through"
+        description="Extra structure from the Stitch prompt for sign-ups, attendance, and feedback review."
+      >
+        <div className="grid gap-4 md:grid-cols-3">
+          <StatCard label="Registrations" value={String(selected?.registrations ?? 0)} delta="Live count" tone="info" />
+          <StatCard label="Attendance" value={String(selected?.attendance ?? 0)} delta="Completed event" tone="success" />
+          <StatCard label="Feedback score" value="4.7 / 5" delta="Mock summary" tone="warning" />
+        </div>
+      </SectionCard>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
@@ -523,6 +621,7 @@ function ContentPage({ page, data, onToast }: CrmPageRendererProps) {
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("Announcement composer opened.")}>
@@ -578,6 +677,26 @@ function ContentPage({ page, data, onToast }: CrmPageRendererProps) {
           </div>
         </SectionCard>
       </section>
+
+      <SectionCard
+        title="Community review queue"
+        eyebrow="Moderation"
+        description="Feature checklist coverage for editorial review and community moderation."
+      >
+        <DataTable
+          columns={[
+            { key: "title", header: "Title", render: (row) => row.title },
+            { key: "type", header: "Type", render: (row) => row.type },
+            { key: "owner", header: "Owner", render: (row) => row.owner },
+            { key: "priority", header: "Priority", render: (row) => <StatusBadge tone={statusTone(row.priority)}>{row.priority}</StatusBadge> },
+            { key: "status", header: "Status", render: (row) => <StatusBadge tone={statusTone(row.status)}>{row.status}</StatusBadge> },
+          ]}
+          rows={data.reviewQueue}
+          rowKey={(row) => row.id}
+        />
+      </SectionCard>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
@@ -587,6 +706,7 @@ function MarketingPage({ page, data, onToast }: CrmPageRendererProps) {
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("Coupon creation form opened.")}>
@@ -637,6 +757,36 @@ function MarketingPage({ page, data, onToast }: CrmPageRendererProps) {
           </div>
         </SectionCard>
       </section>
+
+      <section className="grid gap-6 xl:grid-cols-[0.92fr_1.22fr]">
+        <SectionCard title="Point campaign mock" eyebrow="Loyalty Layer" description="Placeholder block for reward mechanics and retention experiments.">
+          <div className="rounded-[24px] bg-slate-50 p-5">
+            <p className="text-sm font-semibold text-slate-900">Spring care points booster</p>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Members earn 2x points on wellness exams and vaccine bundles through the end of the month.
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <StatCard label="Eligible members" value="642" delta="Auto segment" tone="info" />
+              <StatCard label="Projected uplift" value="+11%" delta="Mock estimate" tone="success" />
+            </div>
+          </div>
+        </SectionCard>
+        <SectionCard title="Push notification history" eyebrow="Mock Delivery Log" description="Matches the Stitch marketing prompt and helps demo campaign follow-through.">
+          <DataTable
+            columns={[
+              { key: "title", header: "Campaign", render: (row) => row.title },
+              { key: "audience", header: "Audience", render: (row) => row.audience },
+              { key: "opened", header: "Opened", render: (row) => `${row.opened}` },
+              { key: "booked", header: "Booked", render: (row) => `${row.booked}` },
+              { key: "sentAt", header: "Sent At", render: (row) => row.sentAt },
+            ]}
+            rows={data.pushHistory}
+            rowKey={(row) => row.id}
+          />
+        </SectionCard>
+      </section>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
@@ -646,6 +796,7 @@ function ReportsPage({ page, data, onToast }: CrmPageRendererProps) {
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("Report export started.")}>
@@ -674,6 +825,33 @@ function ReportsPage({ page, data, onToast }: CrmPageRendererProps) {
       <SectionCard title="Service ranking" eyebrow="Top Movers" description="Most relevant services to feature in reviews with management or investors.">
         <RankingList items={data.serviceRanking} />
       </SectionCard>
+
+      <section className="grid gap-6 xl:grid-cols-2">
+        <SectionCard title="Activity conversion" eyebrow="Campaign ROI" description="Low-fidelity analytics block for event-to-booking conversion.">
+          <MiniBarChart
+            data={[
+              { label: "Seminar", value: 42 },
+              { label: "Dental", value: 28 },
+              { label: "Open House", value: 18 },
+              { label: "Reminder", value: 34 },
+            ]}
+            colorClassName="bg-violet-500"
+          />
+        </SectionCard>
+        <SectionCard title="Health record usage" eyebrow="Clinical Adoption" description="Usage proxy for timeline and documentation flows.">
+          <MiniBarChart
+            data={[
+              { label: "Notes", value: 65 },
+              { label: "Labs", value: 24 },
+              { label: "Vaccines", value: 51 },
+              { label: "Calls", value: 19 },
+            ]}
+            colorClassName="bg-sky-500"
+          />
+        </SectionCard>
+      </section>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
@@ -699,6 +877,7 @@ function SettingsPage({ page, data, onToast }: CrmPageRendererProps) {
     <div className="space-y-6">
       <PageIntro
         page={page}
+        data={data}
         actions={
           <>
             <ActionButton tone="primary" onClick={() => onToast("Clinic profile edit mode opened.")}>
@@ -738,6 +917,45 @@ function SettingsPage({ page, data, onToast }: CrmPageRendererProps) {
       <SectionCard title="Staff accounts and permissions" eyebrow="Admin Control" description="Supports the demo story for staffing, role access, and future tenant controls.">
         <DataTable columns={staffColumns} rows={data.staffAccounts} rowKey={(row) => row.id} />
       </SectionCard>
+
+      <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+        <SectionCard title="Role permissions" eyebrow="Access Matrix" description="Maps core product areas to staff roles for a realistic admin demo.">
+          <div className="space-y-4">
+            {data.rolePermissions.map((item) => (
+              <div key={item.id} className="rounded-[24px] border border-slate-200 bg-slate-50 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-lg font-semibold text-slate-900">{item.role}</p>
+                    <p className="mt-1 text-sm text-slate-500">{item.summary}</p>
+                  </div>
+                  <StatusBadge tone={statusTone(item.status)}>{item.status}</StatusBadge>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {item.permissions.map((permission) => (
+                    <StatusBadge key={permission} tone="neutral">
+                      {permission}
+                    </StatusBadge>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+        <SectionCard title="Future sections" eyebrow="Tenant Roadmap" description="Explicit placeholders from the CRM settings prompt for future expansion.">
+          <div className="space-y-4">
+            <div className="rounded-[24px] border border-dashed border-slate-300 bg-slate-50 p-5">
+              <p className="text-sm font-semibold text-slate-900">Branch settings</p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">Reserved for multi-branch profile setup, hours inheritance, and local staff routing.</p>
+            </div>
+            <div className="rounded-[24px] border border-dashed border-slate-300 bg-slate-50 p-5">
+              <p className="text-sm font-semibold text-slate-900">SaaS tenant settings</p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">Reserved for billing, feature toggles, data retention, and cross-branch governance.</p>
+            </div>
+          </div>
+        </SectionCard>
+      </section>
+
+      <FeatureChecklistCard page={page} data={data} />
     </div>
   );
 }
